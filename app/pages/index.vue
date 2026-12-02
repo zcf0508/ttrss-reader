@@ -6,7 +6,7 @@ import { filterFeeds, groupFeedsByCategory, sortFeedsByUnread, toNumber } from '
 useTitle('书架 · 慢读')
 
 const ttrss = useTtrss()
-const { feeds: allFeeds, categories, loading, error, load } = useFeeds()
+const { feeds: allFeeds, categories, loading, error, loaded, load } = useFeeds()
 
 const query = ref('')
 const onlyUnread = ref(false)
@@ -23,6 +23,9 @@ const groups = computed(() => {
   const grouped = groupFeedsByCategory(books.value, categories.value)
   return grouped.length >= 2 ? grouped : []
 })
+
+// 只要还没拿到过数据就显示骨架，避免登录恢复会话的瞬间先闪一下空状态
+const showSkeleton = computed(() => !error.value && (!loaded.value || (loading.value && !allFeeds.value.length)))
 
 onMounted(() => {
   if (ttrss.sid.value) void load()
@@ -65,7 +68,7 @@ watch(() => ttrss.sid.value, (sid) => {
       {{ error }}
     </p>
 
-    <div v-if="loading && !allFeeds.length" class="grid grid-cols-3 gap-x-3.5 gap-y-6 p-4 sm:grid-cols-4 lg:grid-cols-3">
+    <div v-if="showSkeleton" class="grid grid-cols-3 gap-x-3.5 gap-y-6 p-4 sm:grid-cols-4 lg:grid-cols-3" aria-busy="true" aria-label="正在加载订阅">
       <div v-for="i in 9" :key="i">
         <div class="skeleton aspect-[3/4] w-full !rounded" />
         <div class="skeleton mt-2 h-3 w-4/5" />

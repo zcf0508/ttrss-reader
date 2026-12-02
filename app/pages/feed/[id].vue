@@ -14,6 +14,8 @@ const loadingMore = ref(false)
 const hasMore = ref(false)
 const error = ref('')
 const catchingUp = ref(false)
+// 只有真正拿到过一次数据才允许显示空状态，否则切页瞬间会先闪「还没有文章」
+const firstLoaded = ref(false)
 
 const PAGE_SIZE = 60
 
@@ -54,6 +56,7 @@ async function load() {
     const page = await ttrss.getHeadlines(apiFeedId.value, { limit: PAGE_SIZE, viewMode: viewMode.value, skip: 0 })
     list.value = page
     hasMore.value = page.length === PAGE_SIZE
+    firstLoaded.value = true
   } catch (err: any) {
     error.value = err?.message ?? '加载文章失败'
   } finally {
@@ -94,7 +97,12 @@ async function catchup() {
 }
 
 onMounted(load)
-watch(() => [feedId.value, ttrss.sid.value], () => void load())
+watch(() => [feedId.value, ttrss.sid.value], () => {
+  // 切换分类/视图时回到骨架态，等新数据回来再替换
+  firstLoaded.value = false
+  list.value = []
+  void load()
+})
 </script>
 
 <template>
@@ -119,7 +127,7 @@ watch(() => [feedId.value, ttrss.sid.value], () => void load())
 
     <p v-if="error" class="alert-error mx-4 mt-3 px-3 py-2 text-[0.8rem]">{{ error }}</p>
 
-    <div v-if="loading && !list.length">
+    <div v-if="!error && (loading || !firstLoaded)">
       <div v-for="i in 6" :key="i" class="border-b border-base px-4 py-3.5">
         <div class="skeleton h-3.5 w-4/5" />
         <div class="skeleton mt-2 h-3 w-full" />
