@@ -6,30 +6,23 @@ const props = defineProps<{ feed: FeedLite; index?: number }>()
 
 const router = useRouter()
 const PAGES = 4
+const ANGLE = 46
+const DECAY = 0.45
+const STAGGER = 28
 const OPEN_LEAD_MS = 380
-// 封面转到 46°：仍占七成宽度，右侧露出十几像素的书页带，翻动看得出来
-const { stage, open, close } = useBookOpen({ pages: PAGES, angle: 46, decay: 0.45 })
 
 const unread = computed(() => toNumber(props.feed.unread))
 const title = computed(() => String(props.feed.title || '未命名订阅'))
 const serial = computed(() => (props.index ? String(props.index).padStart(2, '0') : ''))
 const to = computed(() => `/feed/${props.feed.id}`)
 
-// 翻开时把整张卡抬起来，否则会被相邻卡片压住
-const lifted = ref(false)
-let pressOrigin: { x: number, y: number } | null = null
+function pageAngle(n: number) {
+  return `-${(ANGLE * DECAY ** n).toFixed(2)}deg`
+}
+
 let touchTap = false
+let pressOrigin: { x: number, y: number } | null = null
 let closeTimer: number | null = null
-
-function beginOpen() {
-  lifted.value = true
-  open()
-}
-
-function beginClose() {
-  lifted.value = false
-  close()
-}
 
 function clearCloseTimer() {
   if (closeTimer !== null) {
@@ -43,30 +36,21 @@ function onPointerDown(event: PointerEvent) {
   clearCloseTimer()
   pressOrigin = { x: event.clientX, y: event.clientY }
   touchTap = true
-  beginOpen()
 }
 
 function onPointerMove(event: PointerEvent) {
   if (event.pointerType === 'mouse' || !pressOrigin) return
-  // 手指在卡片上滑动多半是在滚列表，别让书一直开着
+  // 手指划动多半是在滚列表，别把这次当成点击
   if (Math.hypot(event.clientX - pressOrigin.x, event.clientY - pressOrigin.y) > 8) {
     pressOrigin = null
     touchTap = false
-    beginClose()
   }
 }
 
-function onPointerUp(event: PointerEvent) {
-  if (event.pointerType === 'mouse') return
+function onPointerUp() {
   pressOrigin = null
-  // 轻点会紧接着触发 click，那边会带着翻开动画跳转；这里只兜底收起
-  if (touchTap) {
-    clearCloseTimer()
-    closeTimer = window.setTimeout(() => {
-      touchTap = false
-      beginClose()
-    }, 900)
-  }
+  clearCloseTimer()
+  closeTimer = window.setTimeout(() => { touchTap = false }, 900)
 }
 
 function onClick(event: MouseEvent) {
@@ -79,9 +63,8 @@ function onClick(event: MouseEvent) {
     return
   }
 
-  // 触屏：先把书翻开，再跳转，别让动画来不及出现
+  // 触屏：按下时书已经在翻开，这里等动画播完再跳转
   touchTap = false
-  beginOpen()
   window.setTimeout(() => { void router.push(to.value) }, OPEN_LEAD_MS)
 }
 
@@ -92,19 +75,13 @@ onBeforeUnmount(clearCloseTimer)
   <a
     :href="to"
     class="book-card min-w-0"
-    :class="lifted ? 'is-open' : ''"
     @click="onClick"
-    @mouseenter="beginOpen"
-    @mouseleave="beginClose"
-    @focus="beginOpen"
-    @blur="beginClose"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
     @pointerup="onPointerUp"
     @pointercancel="onPointerUp"
-    @pointerleave="onPointerUp"
   >
-    <div ref="stage" class="book-stage">
+    <div class="book-stage">
       <span class="book-shadows" aria-hidden="true">
         <span class="shadow-rest" />
         <span class="shadow-open" />
@@ -118,17 +95,24 @@ onBeforeUnmount(clearCloseTimer)
           :key="n"
           class="book-page"
           aria-hidden="true"
-          :style="{ zIndex: PAGES + 1 - n, transform: `rotateY(calc(var(--a${n}, 0) * -1deg))` }"
+          :style="{
+            zIndex: PAGES + 1 - n,
+            '--open-angle': pageAngle(n),
+            '--open-delay': `${STAGGER * n}ms`,
+            '--close-delay': `${STAGGER * (PAGES - n)}ms`,
+          }"
         >
           <span class="book-page-lines" />
-          <span class="book-page-shade" :style="{ opacity: `var(--shade${n}, 0)` }" />
+          <span class="book-page-shade" />
         </span>
 
         <span
           class="book-cover"
           :style="{
             '--book-color': bookColor(title),
-            transform: `translateY(calc(var(--lift, 0px) * -1)) rotateY(calc(var(--a0, 0) * -1deg))`,
+            '--open-angle': `-${ANGLE}deg`,
+            '--open-delay': '0ms',
+            '--close-delay': `${STAGGER * PAGES}ms`,
           }"
         >
           <span v-if="serial" class="book-serial" aria-hidden="true">{{ serial }}</span>

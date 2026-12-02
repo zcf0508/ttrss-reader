@@ -65,7 +65,9 @@ a {
   position: relative;
 }
 /* 翻开时抬到兄弟卡片之上，翻页才不会被右边那张压住 */
-.book-card.is-open {
+.book-card:hover,
+.book-card:focus-visible,
+.book-card:active {
   z-index: 2;
 }
 .book-stage {
@@ -90,10 +92,22 @@ a {
 }
 /* 两对预模糊影子互相淡入淡出，绝不动画模糊半径 */
 .shadow-rest {
-  opacity: calc(1 - var(--o, 0));
+  opacity: 1;
+  transition: opacity 0.3s ease;
 }
 .shadow-open {
-  opacity: var(--o, 0);
+  opacity: 0;
+  transition: opacity 0.3s ease 0.05s;
+}
+.book-card:hover .shadow-rest,
+.book-card:focus-visible .shadow-rest,
+.book-card:active .shadow-rest {
+  opacity: 0;
+}
+.book-card:hover .shadow-open,
+.book-card:focus-visible .shadow-open,
+.book-card:active .shadow-open {
+  opacity: 1;
 }
 .shadow-rest::before,
 .shadow-rest::after,
@@ -155,6 +169,15 @@ a {
   transform-origin: 0 50%;
   backface-visibility: hidden;
   pointer-events: none;
+  transform: rotateY(0deg);
+  transition: transform 0.42s cubic-bezier(0.3, 1.2, 0.5, 1);
+  transition-delay: var(--close-delay, 0ms);
+}
+.book-card:hover .book-cover,
+.book-card:focus-visible .book-cover,
+.book-card:active .book-cover {
+  transform: rotateY(var(--open-angle, 0deg));
+  transition-delay: var(--open-delay, 0ms);
 }
 .book-page {
   position: absolute;
@@ -167,6 +190,29 @@ a {
   transform-origin: 0 50%;
   backface-visibility: hidden;
   pointer-events: none;
+  transform: rotateY(0deg);
+  transition: transform 0.42s cubic-bezier(0.3, 1.2, 0.5, 1);
+  transition-delay: var(--close-delay, 0ms);
+}
+.book-card:hover .book-page,
+.book-card:focus-visible .book-page,
+.book-card:active .book-page {
+  transform: rotateY(var(--open-angle, 0deg));
+  transition-delay: var(--open-delay, 0ms);
+}
+/* 减弱动效：不翻页，只把封面上抬 2px */
+@media (prefers-reduced-motion: reduce) {
+  .book-page {
+    display: none;
+  }
+  .book-cover {
+    transition-duration: 0.22s;
+  }
+  .book-card:hover .book-cover,
+  .book-card:focus-visible .book-cover,
+  .book-card:active .book-cover {
+    transform: translateY(-2px);
+  }
 }
 .book-page-lines {
   position: absolute;
