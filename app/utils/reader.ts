@@ -21,6 +21,61 @@ export interface ArticleLite {
   [key: string]: unknown
 }
 
+export interface FeedCategory {
+  id: number | string
+  title: string
+  unread?: number | string
+}
+
+export interface FeedGroup {
+  id: number
+  title: string
+  unread: number
+  feeds: FeedLite[]
+}
+
+/**
+ * 按 ttrss 的分类把订阅分组：分类顺序跟服务端一致，
+ * 没有归属的进「未分类」排最后；空分组直接丢掉。
+ */
+export function groupFeedsByCategory(feeds: FeedLite[], categories: FeedCategory[]): FeedGroup[] {
+  const titleById = new Map<number, string>()
+  const orderById = new Map<number, number>()
+
+  categories.forEach((category, index) => {
+    const id = toNumber(category.id)
+    if (id < 0) return
+    titleById.set(id, String(category.title || '未分类'))
+    orderById.set(id, index)
+  })
+
+  const buckets = new Map<number, FeedLite[]>()
+  for (const feed of feeds) {
+    if (feed.is_cat) continue
+    const catId = toNumber(feed.cat_id as number | string | undefined)
+    const bucket = buckets.get(catId)
+    if (bucket) bucket.push(feed)
+    else buckets.set(catId, [feed])
+  }
+
+  const groups: FeedGroup[] = []
+  for (const [catId, list] of buckets) {
+    if (!list.length) continue
+    groups.push({
+      id: catId,
+      title: titleById.get(catId) ?? '未分类',
+      unread: list.reduce((total, feed) => total + toNumber(feed.unread), 0),
+      feeds: list,
+    })
+  }
+
+  return groups.sort((a, b) => {
+    const orderA = orderById.get(a.id) ?? Number.MAX_SAFE_INTEGER
+    const orderB = orderById.get(b.id) ?? Number.MAX_SAFE_INTEGER
+    return orderA - orderB || a.title.localeCompare(b.title)
+  })
+}
+
 export function toNumber(value: number | string | boolean | undefined | null): number {
   if (typeof value === 'number') return Number.isFinite(value) ? value : 0
   if (typeof value === 'boolean') return value ? 1 : 0

@@ -1,9 +1,10 @@
-import type { FeedLite } from '~/utils/reader'
+import type { FeedCategory, FeedLite } from '~/utils/reader'
 import { unreadTotal, withDecrementedUnread } from '~/utils/reader'
 
 export function useFeeds() {
   const ttrss = useTtrss()
   const feeds = useState<FeedLite[]>('ttrss:feeds', () => [])
+  const categories = useState<FeedCategory[]>('ttrss:categories', () => [])
   const loading = useState<boolean>('ttrss:feeds-loading', () => false)
   const error = useState<string>('ttrss:feeds-error', () => '')
   const loaded = useState<boolean>('ttrss:feeds-loaded', () => false)
@@ -14,7 +15,13 @@ export function useFeeds() {
     loading.value = true
     error.value = ''
     try {
-      feeds.value = await ttrss.getFeeds()
+      // 分类拿不到不该拖垮书架，降级成平铺
+      const [nextFeeds, nextCategories] = await Promise.all([
+        ttrss.getFeeds(),
+        ttrss.getCategories().catch(() => [] as FeedCategory[]),
+      ])
+      feeds.value = nextFeeds
+      categories.value = nextCategories
       loaded.value = true
     } catch (err: any) {
       error.value = err?.message ?? '加载订阅失败'
@@ -25,6 +32,7 @@ export function useFeeds() {
 
   function reset() {
     feeds.value = []
+    categories.value = []
     loaded.value = false
     error.value = ''
   }
@@ -36,5 +44,5 @@ export function useFeeds() {
 
   const total = computed(() => unreadTotal(feeds.value))
 
-  return { feeds, loading, error, loaded, total, load, reset, decreaseUnread }
+  return { feeds, categories, loading, error, loaded, total, load, reset, decreaseUnread }
 }

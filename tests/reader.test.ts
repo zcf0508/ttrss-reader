@@ -10,6 +10,7 @@ import {
   filterFeeds,
   findArticleIndex,
   formatRelativeTime,
+  groupFeedsByCategory,
   isNotLoggedInError,
   loopNextId,
   loopPrevId,
@@ -205,5 +206,35 @@ describe('reader typography', () => {
     expect(estimateReadingMinutes('')).toBe(0)
     const long = `<p>${'字'.repeat(1200)}</p>`
     expect(estimateReadingMinutes(long)).toBe(3)
+  })
+
+  it('Given feeds and categories, When grouped, Then order follows the server and uncategorised sinks last', () => {
+    const feeds = [
+      { id: 1, title: 'A', cat_id: 12, unread: 2 },
+      { id: 2, title: 'B', cat_id: 0, unread: 3 },
+      { id: 3, title: 'C', cat_id: 11, unread: 5 },
+      { id: 4, title: 'D', cat_id: 12, unread: '4' },
+      { id: 5, title: 'nested-cat', is_cat: true },
+    ]
+    const categories = [
+      { id: 11, title: '技术' },
+      { id: 12, title: '设计' },
+      { id: -1, title: 'Special' },
+    ]
+
+    const groups = groupFeedsByCategory(feeds, categories)
+    expect(groups.map(g => g.title)).toEqual(['技术', '设计', '未分类'])
+    expect(groups[1].feeds.map(f => String(f.id))).toEqual(['1', '4'])
+    expect(groups[1].unread).toBe(6)
+    expect(groups[2].unread).toBe(3)
+  })
+
+  it('Given every feed in one category, When grouped, Then only that single group remains', () => {
+    const groups = groupFeedsByCategory(
+      [{ id: 1, title: 'A', cat_id: 7, unread: 1 }],
+      [{ id: 7, title: '技术' }],
+    )
+    expect(groups).toHaveLength(1)
+    expect(groups[0].title).toBe('技术')
   })
 })

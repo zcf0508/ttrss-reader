@@ -1,5 +1,5 @@
 import { useLocalStorage } from '@vueuse/core'
-import type { ArticleLite, FeedLite } from '~/utils/reader'
+import type { FeedCategory, FeedLite } from '~/utils/reader'
 import { describeTtrssError, isNotLoggedInError, toList } from '~/utils/reader'
 
 export interface ApiEnvelope<T = unknown> {
@@ -80,8 +80,8 @@ export function useTtrss() {
     return apiList<FeedLite>('getFeeds', { cat_id: -4, unread_only: false, include_nested: true })
   }
 
-  function getCategories() {
-    return apiList<{ id: number; title: string; unread?: string }>('getCategories', { unread_only: false, enable_nested: true })
+  function getCategories(): Promise<FeedCategory[]> {
+    return apiList<FeedCategory>('getCategories', { unread_only: false })
   }
 
   function getHeadlines(feedId: number | string, options: { limit?: number; viewMode?: 'all_articles' | 'unread' | 'marked'; skip?: number } = {}): Promise<ArticleLite[]> {

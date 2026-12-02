@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { useTitle } from '@vueuse/core'
 import { useTtrss } from '~/composables/useTtrss'
-import { filterFeeds, sortFeedsByUnread, toNumber } from '~/utils/reader'
+import { filterFeeds, groupFeedsByCategory, sortFeedsByUnread, toNumber } from '~/utils/reader'
 
 useTitle('书架 · 慢读')
 
 const ttrss = useTtrss()
-const { feeds: allFeeds, loading, error, load } = useFeeds()
+const { feeds: allFeeds, categories, loading, error, load } = useFeeds()
 
 const query = ref('')
 const onlyUnread = ref(false)
@@ -16,6 +16,12 @@ const books = computed(() => {
   const filtered = filterFeeds(list, query.value)
   const sorted = sortFeedsByUnread(filtered)
   return onlyUnread.value ? sorted.filter(feed => toNumber(feed.unread) > 0) : sorted
+})
+
+// 只有一个分组时平铺，避免多出一层没意义的标题
+const groups = computed(() => {
+  const grouped = groupFeedsByCategory(books.value, categories.value)
+  return grouped.length >= 2 ? grouped : []
 })
 
 onMounted(() => {
@@ -65,6 +71,20 @@ watch(() => ttrss.sid.value, (sid) => {
         <div class="skeleton mt-2 h-3 w-4/5" />
         <div class="skeleton mt-1.5 h-2.5 w-1/2" />
       </div>
+    </div>
+
+    <div v-else-if="groups.length" class="px-4 pb-4 pt-1">
+      <section v-for="group in groups" :key="group.id" class="mt-5 first:mt-3">
+        <header class="mb-2.5 flex items-baseline justify-between gap-3">
+          <h2 class="truncate text-[0.82rem] font-medium tracking-[0.02em] text-secondary">
+            {{ group.title }}
+          </h2>
+          <span class="shrink-0 text-[0.7rem] tabular-nums text-secondary-light">{{ group.unread }} 篇未读</span>
+        </header>
+        <div class="grid grid-cols-3 gap-x-3.5 gap-y-6 sm:grid-cols-4 lg:grid-cols-3">
+          <BookItem v-for="(feed, index) in group.feeds" :key="String(feed.id)" :feed="feed" :index="index + 1" />
+        </div>
+      </section>
     </div>
 
     <div v-else-if="books.length" class="grid grid-cols-3 gap-x-3.5 gap-y-6 p-4 sm:grid-cols-4 lg:grid-cols-3">
