@@ -170,7 +170,7 @@ a {
 }
 .book-page-lines {
   position: absolute;
-  inset: 16px 14px 14px;
+  inset: 14px 6px 12px 10px;
   background-image: repeating-linear-gradient(
     to bottom,
     rgba(28, 27, 25, 0.16) 0 1px,
@@ -185,8 +185,9 @@ a {
   background: linear-gradient(
     to right,
     rgba(20, 18, 14, 0.32),
-    rgba(20, 18, 14, 0.08) 55%,
-    rgba(20, 18, 14, 0) 85%
+    rgba(20, 18, 14, 0.06) 55%,
+    rgba(20, 18, 14, 0) 82%,
+    rgba(20, 18, 14, 0.16) 100%
   );
 }
 .book-back {

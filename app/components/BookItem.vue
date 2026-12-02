@@ -7,8 +7,8 @@ const props = defineProps<{ feed: FeedLite; index?: number }>()
 const router = useRouter()
 const PAGES = 4
 const OPEN_LEAD_MS = 380
-// 封面转得比页子多，才露得出书页的边；页子衰减更陡，只留一条页边阶梯
-const { stage, open, close } = useBookOpen({ pages: PAGES, angle: 32, decay: 0.55 })
+// 封面转到 46°：仍占七成宽度，右侧露出十几像素的书页带，翻动看得出来
+const { stage, open, close } = useBookOpen({ pages: PAGES, angle: 46, decay: 0.45 })
 
 const unread = computed(() => toNumber(props.feed.unread))
 const title = computed(() => String(props.feed.title || '未命名订阅'))
