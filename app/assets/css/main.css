@@ -70,13 +70,13 @@ a {
 }
 .book-stage {
   position: relative;
-  perspective: 1100px;
-  perspective-origin: 30% 50%;
 }
 .book-body {
   position: relative;
   z-index: 1;
-  transform-style: preserve-3d;
+  /* 透视放在这里，子层各自做 2D 投影，堆叠交给 z-index（浏览器对 3D 排序并不可靠） */
+  perspective: 1100px;
+  perspective-origin: 30% 50%;
 }
 .book-shadows {
   position: absolute;
@@ -141,7 +141,7 @@ a {
 }
 .book-cover {
   position: relative;
-  z-index: 3;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: flex-start;

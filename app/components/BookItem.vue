@@ -21,11 +21,6 @@ let pressOrigin: { x: number, y: number } | null = null
 let touchTap = false
 let closeTimer: number | null = null
 
-function pageZ(n: number) {
-  return (PAGES + 1 - n) * 0.6
-}
-const coverZ = (PAGES + 1) * 0.6
-
 function beginOpen() {
   lifted.value = true
   open()
@@ -123,7 +118,7 @@ onBeforeUnmount(clearCloseTimer)
           :key="n"
           class="book-page"
           aria-hidden="true"
-          :style="{ transform: `translateZ(${pageZ(n)}px) rotateY(calc(var(--a${n}, 0) * -1deg))` }"
+          :style="{ zIndex: PAGES + 1 - n, transform: `rotateY(calc(var(--a${n}, 0) * -1deg))` }"
         >
           <span class="book-page-lines" />
           <span class="book-page-shade" :style="{ opacity: `var(--shade${n}, 0)` }" />
@@ -133,7 +128,7 @@ onBeforeUnmount(clearCloseTimer)
           class="book-cover"
           :style="{
             '--book-color': bookColor(title),
-            transform: `translateY(calc(var(--lift, 0px) * -1)) translateZ(${coverZ}px) rotateY(calc(var(--a0, 0) * -1deg))`,
+            transform: `translateY(calc(var(--lift, 0px) * -1)) rotateY(calc(var(--a0, 0) * -1deg))`,
           }"
         >
           <span v-if="serial" class="book-serial" aria-hidden="true">{{ serial }}</span>
