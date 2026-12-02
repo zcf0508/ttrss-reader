@@ -12,6 +12,7 @@ const feedCount = computed(() => feeds.feeds.value.filter(feed => !feed.is_cat).
 function logout() {
   ttrss.logout()
   feeds.reset()
+  useHeadlineStore().reset()
 }
 
 onMounted(() => {

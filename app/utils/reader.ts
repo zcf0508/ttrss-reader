@@ -192,6 +192,21 @@ export function countReadableChars(html: string | undefined | null): number {
   return stripHtml(html).replace(/\s/g, '').length
 }
 
+/**
+ * 只翻转列表里某一条的未读标记：条目不移除、顺序不变。
+ * 找不到返回 null，调用方据此判断要不要写回。
+ */
+export function withUnreadFlag(list: ArticleLite[], articleId: number | string, unread: boolean): ArticleLite[] | null {
+  const target = String(articleId)
+  const index = list.findIndex(item => String(item.id) === target)
+  if (index < 0) return null
+  const current = list[index]
+  if (!current) return null
+  const next = list.slice()
+  next[index] = { ...current, unread }
+  return next
+}
+
 export function estimateReadingMinutes(html: string | undefined | null, charsPerMinute = 400): number {
   const chars = countReadableChars(html)
   if (chars <= 0) return 0

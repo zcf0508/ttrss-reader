@@ -19,6 +19,7 @@ const router = useRouter()
 const ttrss = useTtrss()
 const settings = useReaderSettings()
 const feeds = useFeeds()
+const store = useHeadlineStore()
 const { isDark, toggleTheme } = useTheme()
 
 const article = ref<ArticleLite | null>(null)
@@ -114,6 +115,8 @@ async function load() {
     void ttrss.markRead([found.id]).then(() => {
       found.unread = false
       feeds.decreaseUnread(found.feed_id ?? '')
+      // 只改快照里的这一条：退回去它还在列表里，只是未读点没了
+      store.patchUnread(found.id, false)
     }).catch(() => {})
 
     if (feedId.value) {
@@ -133,6 +136,24 @@ async function load() {
     }
     updateMetrics()
   }
+}
+
+async function markUnreadAndBack() {
+  const current = article.value
+  if (!current) return
+  try {
+    await ttrss.markUnread([current.id])
+    current.unread = true
+    store.patchUnread(current.id, true)
+    void feeds.load(true)
+  } catch (err: any) {
+    error.value = err?.message ?? '标为未读失败'
+    return
+  }
+
+  // 从「未读」进来的就回未读列表，其它视图回原来的列表
+  if (feedId.value === 'unread') void router.push('/feed/unread')
+  else goBack()
 }
 
 async function toggleStar() {
@@ -222,6 +243,15 @@ watch(articleId, () => { void load() })
         @click="toggleStar"
       >
         <AppIcon name="bookmark" size="1.15em" />
+      </button>
+      <button
+        type="button"
+        class="btn-icon"
+        aria-label="标为未读并返回列表"
+        title="标为未读"
+        @click="markUnreadAndBack"
+      >
+        <AppIcon name="unread" size="1.15em" />
       </button>
       <span class="reader-progress" :style="{ transform: `scaleX(${progress})` }" aria-hidden="true" />
     </header>

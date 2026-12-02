@@ -8,6 +8,7 @@ const { isDark, toggleTheme } = useTheme()
 function logout() {
   ttrss.logout()
   feeds.reset()
+  useHeadlineStore().reset()
 }
 </script>
 

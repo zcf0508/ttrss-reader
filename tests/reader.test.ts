@@ -24,6 +24,7 @@ import {
   toNumber,
   unreadTotal,
   withDecrementedUnread,
+  withUnreadFlag,
 } from '../app/utils/reader'
 
 describe('toNumber', () => {
@@ -198,6 +199,22 @@ describe('reader typography', () => {
     expect(sansStyle.fontSize).toBe('18px')
     expect(sansStyle.maxWidth).toBe('40rem')
     expect(sansStyle.fontFamily).toContain('sans-serif')
+  })
+
+  it('Given a cached list, When one item flips to read, Then it stays in place with only its flag changed', () => {
+    const list = [
+      { id: 1, title: 'a', unread: true },
+      { id: 2, title: 'b', unread: true },
+      { id: 3, title: 'c', unread: '1' },
+    ]
+    const next = withUnreadFlag(list, 2, false)
+    expect(next).not.toBeNull()
+    expect(next!.map(item => String(item.id))).toEqual(['1', '2', '3'])
+    expect(next![1].unread).toBe(false)
+    expect(next![0].unread).toBe(true)
+    expect(list[1].unread).toBe(true)
+
+    expect(withUnreadFlag(list, 9, false)).toBeNull()
   })
 
   it('Given article html, When estimating reading time, Then it ignores markup and whitespace', () => {

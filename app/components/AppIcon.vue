@@ -1,6 +1,6 @@
 <script setup lang="ts">
 defineProps<{
-  name: 'shelf' | 'book' | 'bookmark' | 'search' | 'refresh' | 'back' | 'forward' | 'text-minus' | 'text-plus' | 'settings' | 'sun' | 'moon' | 'logout' | 'close' | 'external'
+  name: 'shelf' | 'book' | 'bookmark' | 'search' | 'refresh' | 'back' | 'forward' | 'text-minus' | 'text-plus' | 'settings' | 'sun' | 'moon' | 'logout' | 'close' | 'external' | 'unread'
   size?: string
 }>()
 </script>
@@ -55,6 +55,10 @@ defineProps<{
       <path d="M5 7h7M16 7h3M5 17h3M12 17h7" />
       <circle cx="14" cy="7" r="2.2" />
       <circle cx="10" cy="17" r="2.2" />
+    </template>
+    <template v-else-if="name === 'unread'">
+      <circle cx="12" cy="12" r="7.5" />
+      <circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none" />
     </template>
     <template v-else-if="name === 'sun'">
       <circle cx="12" cy="12" r="4" />

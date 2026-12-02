@@ -114,6 +114,10 @@ export function useTtrss() {
     return updateArticle(ids, 2, 0)
   }
 
+  function markUnread(ids: Array<number | string>) {
+    return updateArticle(ids, 2, 1)
+  }
+
   function toggleStarred(ids: Array<number | string>, starred: boolean) {
     return updateArticle(ids, 0, starred ? 1 : 0)
   }
@@ -139,6 +143,7 @@ export function useTtrss() {
     getArticle,
     updateArticle,
     markRead,
+    markUnread,
     toggleStarred,
     catchupFeed,
     getUnread,

@@ -7,17 +7,16 @@ import type { ArticleLite } from '~/utils/reader'
 const route = useRoute()
 const ttrss = useTtrss()
 const { feeds, load: reloadFeeds } = useFeeds()
+const store = useHeadlineStore()
 
 const list = ref<ArticleLite[]>([])
 const loading = ref(false)
-const loadingMore = ref(false)
-const hasMore = ref(false)
 const error = ref('')
 const catchingUp = ref(false)
+const loadingMore = ref(false)
+const hasMore = computed(() => store.get(feedId.value)?.hasMore ?? false)
 // 只有真正拿到过一次数据才允许显示空状态，否则切页瞬间会先闪「还没有文章」
 const firstLoaded = ref(false)
-
-const PAGE_SIZE = 60
 
 const specialTitles: Record<string, string> = {
   '-1': '我的收藏',
@@ -48,15 +47,22 @@ const numericFeedId = computed(() => {
 
 useTitle(() => `${title.value} · 慢读`)
 
-async function load() {
+async function load(force = false) {
   if (!ttrss.sid.value) return
+
+  // 有快照就直接用：内容和顺序都不变，只有手动刷新或重开页面才重新拉
+  if (!force && store.get(feedId.value)) {
+    firstLoaded.value = true
+    syncList()
+    return
+  }
+
   loading.value = true
   error.value = ''
   try {
-    const page = await ttrss.getHeadlines(apiFeedId.value, { limit: PAGE_SIZE, viewMode: viewMode.value, skip: 0 })
-    list.value = page
-    hasMore.value = page.length === PAGE_SIZE
+    await store.fetchFirst(feedId.value, apiFeedId.value, viewMode.value)
     firstLoaded.value = true
+    syncList()
   } catch (err: any) {
     error.value = err?.message ?? '加载文章失败'
   } finally {
@@ -64,17 +70,16 @@ async function load() {
   }
 }
 
+function syncList() {
+  list.value = store.get(feedId.value)?.list ?? []
+}
+
 async function loadMore() {
   if (loadingMore.value || !hasMore.value) return
   loadingMore.value = true
   try {
-    const page = await ttrss.getHeadlines(apiFeedId.value, {
-      limit: PAGE_SIZE,
-      viewMode: viewMode.value,
-      skip: list.value.length,
-    })
-    list.value = [...list.value, ...page]
-    hasMore.value = page.length === PAGE_SIZE
+    await store.fetchMore(feedId.value, apiFeedId.value, viewMode.value)
+    syncList()
   } catch (err: any) {
     error.value = err?.message ?? '加载更多失败'
   } finally {
@@ -87,7 +92,8 @@ async function catchup() {
   catchingUp.value = true
   try {
     await ttrss.catchupFeed(numericFeedId.value)
-    list.value = list.value.map(article => ({ ...article, unread: false }))
+    store.markAllRead(feedId.value)
+    syncList()
     await reloadFeeds(true)
   } catch (err: any) {
     error.value = err?.message ?? '操作失败'
@@ -96,9 +102,9 @@ async function catchup() {
   }
 }
 
-onMounted(load)
+onMounted(() => void load())
 watch(() => [feedId.value, ttrss.sid.value], () => {
-  // 切换分类/视图时回到骨架态，等新数据回来再替换
+  // 切换分类/视图：优先用已有快照，没有才回骨架屏等数据
   firstLoaded.value = false
   list.value = []
   void load()
@@ -116,7 +122,7 @@ watch(() => [feedId.value, ttrss.sid.value], () => {
         <button v-if="numericFeedId && unreadCount" type="button" class="btn-text mr-1" :disabled="catchingUp" @click="catchup">
           {{ catchingUp ? '处理中…' : '全部已读' }}
         </button>
-        <button type="button" class="btn-icon" aria-label="刷新" :disabled="loading" @click="load">
+        <button type="button" class="btn-icon" aria-label="刷新" :disabled="loading" @click="load(true)">
           <AppIcon name="refresh" size="1.15em" :class="loading ? 'animate-spin' : ''" />
         </button>
       </div>
@@ -151,7 +157,7 @@ watch(() => [feedId.value, ttrss.sid.value], () => {
       </span>
       <p class="mt-3 text-[0.95rem] font-medium">这里还没有文章</p>
       <p class="mt-1 max-w-[16rem] text-[0.8rem] leading-relaxed text-secondary">刷新一下，或者回到 TTRSS 更新订阅。</p>
-      <button type="button" class="btn-outline mt-4" @click="load">刷新</button>
+      <button type="button" class="btn-outline mt-4" @click="load(true)">刷新</button>
     </div>
 
     <div class="fbar-space sm:hidden" />
