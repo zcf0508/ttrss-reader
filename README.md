@@ -29,14 +29,23 @@ pnpm dev
 
 ## Docker 部署
 
+服务端地址只通过环境变量注入，镜像本身不绑定任何实例。
+
 ```bash
-docker build -t ttrss-reader .
-docker run -p 3000:3000 \
+# 推荐：compose 会读取同目录的 .env
+NUXT_TTRSS_BASE_URL=https://ttrss.huali.cafe docker compose up -d --build
+
+# 或直接跑镜像
+docker build -t mandu .
+docker run -d --name mandu -p 3000:3000 \
   -e NUXT_TTRSS_BASE_URL=https://ttrss.huali.cafe \
-  ttrss-reader
+  mandu
 ```
 
-Nitro 的 `NUXT_*` 变量在运行期读取，改地址不用重新构建。
+- `NUXT_TTRSS_BASE_URL`：运行时读取，改完 `docker compose up -d` 生效，不用重新构建
+- `PORT`：宿主机端口，默认 3000
+- 健康检查：容器内 `GET /api/health`，compose 里同时配了 healthcheck
+- 右侧栏显示的服务器地址来自 `/api/config`，也是运行期解析，不会固化成构建时的值
 
 ## 验证
 

@@ -2,7 +2,10 @@
 const ttrss = useTtrss()
 const feeds = useFeeds()
 const { isDark, toggleTheme } = useTheme()
-const host = useRuntimeConfig().public.ttrssHost
+
+// 服务端地址由部署环境注入，运行期从这里读，换容器不用重新构建
+const { data: serverInfo } = await useFetch<{ host: string }>('/api/config', { key: 'server-config' })
+const host = computed(() => serverInfo.value?.host ?? 'ttrss')
 
 const feedCount = computed(() => feeds.feeds.value.filter(feed => !feed.is_cat).length)
 

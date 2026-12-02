@@ -36,13 +36,6 @@ export default {
   runtimeConfig: {
     ttrssBaseUrl: process.env.NUXT_TTRSS_BASE_URL ?? 'https://ttrss.huali.cafe',
     public: {
-      ttrssHost: (() => {
-        try {
-          return new URL(process.env.NUXT_TTRSS_BASE_URL ?? 'https://ttrss.huali.cafe').host
-        } catch {
-          return 'ttrss'
-        }
-      })(),
       // 每次构建生成新的缓存版本号，Service Worker 据此丢弃旧缓存
       buildId: Date.now().toString(36),
     },

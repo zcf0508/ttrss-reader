@@ -1,0 +1,18 @@
+services:
+  mandu:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mandu:latest
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      # 服务端地址只在这里注入，换实例不用重新构建镜像
+      NUXT_TTRSS_BASE_URL: ${NUXT_TTRSS_BASE_URL:-https://ttrss.huali.cafe}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
