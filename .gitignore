@@ -1,0 +1,9 @@
+node_modules
+.nuxt
+.nuxt-verify
+.output
+.output-verify
+.data
+dist
+.env
+*.log

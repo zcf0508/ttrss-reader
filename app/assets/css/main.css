@@ -1,0 +1,679 @@
+html {
+  font-size: var(--font-size, 15px);
+  width: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+
+html,
+body,
+#__nuxt {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--c-bg-base);
+  color: var(--c-text-base);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--c-bg-selection);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- scrollbars ---------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-border-dark) transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--c-border-dark);
+  border-radius: 99px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- book covers ---------- */
+.book-cover {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 3px 7px 7px 3px;
+  background: var(--book-color, #4a5347);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 1px 2px rgba(0, 0, 0, 0.14),
+    0 10px 20px -14px rgba(0, 0, 0, 0.5);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.book-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 7%;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0));
+}
+.book-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 58%);
+  pointer-events: none;
+}
+.group:active .book-cover {
+  transform: scale(0.985);
+}
+.book-glyph {
+  position: relative;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.book-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 1.25rem;
+  border-radius: 99px;
+  padding: 1px 5px;
+  background: rgba(20, 20, 18, 0.62);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  backdrop-filter: blur(4px);
+}
+
+/* ---------- reading content ---------- */
+.prose-read {
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--c-text-base);
+  overflow-wrap: break-word;
+}
+.prose-read > *:first-child {
+  margin-top: 0;
+}
+.prose-read p {
+  margin: 1.15em 0;
+}
+.prose-read img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.6em auto;
+  border-radius: 8px;
+}
+.prose-read img:not([src]) {
+  display: none;
+}
+.prose-read a {
+  color: var(--c-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--c-primary-light);
+  text-underline-offset: 3px;
+}
+.prose-read h1,
+.prose-read h2,
+.prose-read h3,
+.prose-read h4 {
+  margin: 1.9em 0 0.7em;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+.prose-read h1 { font-size: 1.4em; }
+.prose-read h2 { font-size: 1.28em; }
+.prose-read h3 { font-size: 1.14em; }
+.prose-read ul,
+.prose-read ol {
+  margin: 1.1em 0;
+  padding-left: 1.4em;
+}
+.prose-read li {
+  margin: 0.4em 0;
+}
+.prose-read ul { list-style: disc; }
+.prose-read ol { list-style: decimal; }
+.prose-read blockquote {
+  margin: 1.4em 0;
+  padding: 0.2em 0 0.2em 1em;
+  border-left: 3px solid var(--c-primary-light);
+  color: var(--c-text-secondary);
+}
+.prose-read pre {
+  margin: 1.4em 0;
+  padding: 0.9em 1em;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: var(--c-bg-code);
+  font-size: 0.86em;
+  line-height: 1.6;
+}
+.prose-read code {
+  padding: 0.12em 0.35em;
+  border-radius: 4px;
+  background: var(--c-bg-code);
+  font-size: 0.88em;
+}
+.prose-read pre code {
+  padding: 0;
+  background: none;
+}
+.prose-read hr {
+  margin: 2em 0;
+  border: none;
+  border-top: 1px solid var(--c-border);
+}
+.prose-read table {
+  width: 100%;
+  margin: 1.4em 0;
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+.prose-read th,
+.prose-read td {
+  padding: 0.5em 0.7em;
+  border: 1px solid var(--c-border);
+  text-align: left;
+}
+.prose-read iframe,
+.prose-read video {
+  max-width: 100%;
+  margin: 1.4em auto;
+  border-radius: 8px;
+}
+
+/* ---------- skeleton ---------- */
+.skeleton {
+  background: linear-gradient(90deg, var(--c-bg-active) 25%, var(--c-bg-hover) 37%, var(--c-bg-active) 63%);
+  background-size: 400% 100%;
+  animation: skeleton 1.4s ease infinite;
+  border-radius: 6px;
+}
+@keyframes skeleton {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* ---------- reader ---------- */
+.reader-root {
+  min-height: 100dvh;
+  background: var(--c-bg-base);
+  color: var(--c-text-base);
+  position: relative;
+}
+.reader-scrim {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.32);
+}
+.reader-tone-sepia {
+  --c-bg-base: #f4ead4;
+  --c-bg-active: #eadfc4;
+  --c-bg-hover: #efe5cd;
+  --c-text-base: #3a3226;
+  --c-text-secondary: #7a6a50;
+  --c-text-secondary-light: #9a8a6c;
+  --c-border: #e0d3b4;
+  --c-border-dark: #cdbd9a;
+}
+.reader-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  height: 48px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  background: transparent; /* Safari 取色：栏体透明，材质交给 ::before */
+  transition: transform 0.24s ease, opacity 0.24s ease;
+}
+.reader-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-bottom: 1px solid var(--c-border);
+  background: color-mix(in srgb, var(--c-bg-base) 86%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.reader-bar-hidden {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.reader-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--c-primary);
+  transform-origin: left center;
+  transition: transform 0.12s linear;
+}
+.reader-doc {
+  margin: 0 auto;
+  padding: 26px 20px calc(var(--fbar-height) + var(--fbar-inset) + 40px);
+  font-size: 18px;
+}
+@media (min-width: 640px) {
+  .reader-doc {
+    padding: 44px 32px 120px;
+  }
+}
+.reader-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+  color: var(--c-text-secondary-light);
+  font-size: 0.72em;
+  letter-spacing: 0.01em;
+}
+.reader-title {
+  margin: 0 0 1.4em;
+  font-size: 1.5em;
+  font-weight: 650;
+  line-height: 1.34;
+  letter-spacing: -0.012em;
+  color: var(--c-text-base);
+}
+.reader-content {
+  font-size: 1em;
+  line-height: inherit;
+}
+.reader-content > p:first-child {
+  margin-top: 0;
+}
+.reader-sheet {
+  background: var(--c-bg-card);
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.18);
+}
+.reader-step {
+  border: 1px solid var(--c-border-dark);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.82rem;
+  color: var(--c-text-secondary);
+  transition: 0.15s ease;
+}
+.reader-segment {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--c-bg-active);
+}
+.reader-segment button {
+  border-radius: 7px;
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  color: var(--c-text-secondary);
+  transition: 0.15s ease;
+}
+.reader-segment .reader-segment-active {
+  background: var(--c-bg-base);
+  color: var(--c-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* ---------- pointer-only hover ---------- */
+/* Safari 在触摸后会把元素留在 :hover，尺寸/位移会「粘住」。
+   悬停效果只在真有指针悬停的设备上生效；:active 留在媒体查询外，按下仍有反馈。 */
+@media (hover: hover) {
+  .nav-link:hover {
+    background: var(--c-bg-active);
+    color: var(--c-text-base);
+  }
+  .nav-logo:hover {
+    background: var(--c-bg-active);
+  }
+  .nav-quiet:hover {
+    color: var(--c-primary);
+  }
+  .article-row:hover {
+    background: var(--c-bg-active);
+  }
+  .book-card:hover .book-cover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 2px 4px rgba(0, 0, 0, 0.16),
+      0 16px 26px -14px rgba(0, 0, 0, 0.55);
+  }
+  .book-card:hover .book-title {
+    color: var(--c-primary);
+  }
+  .chip-idle:hover {
+    background: var(--c-bg-active);
+  }
+  .btn-solid:hover {
+    background: var(--c-primary-active);
+  }
+  .btn-outline:hover,
+  .btn-text:hover,
+  .btn-icon:hover {
+    background: var(--c-bg-active);
+    color: var(--c-text-base);
+  }
+  .tab-item:hover .tab-label {
+    color: var(--c-text-secondary);
+  }
+  .reader-step:hover {
+    color: var(--c-primary);
+    border-color: var(--c-primary);
+  }
+  .prose-read a:hover {
+    color: var(--c-primary-active);
+  }
+}
+
+/* ---------- pressed states (touch feedback) ---------- */
+.btn-solid,
+.btn-outline,
+.btn-text,
+.btn-icon,
+.nav-link,
+.article-row,
+.tab-item,
+.fkey,
+.book-card,
+.chip-idle {
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+.btn-solid:active,
+.btn-outline:active,
+.btn-text:active,
+.btn-icon:active {
+  background: var(--c-bg-active);
+  transform: scale(0.97);
+}
+.btn-solid:active {
+  background: var(--c-primary-active);
+}
+.nav-link:active,
+.article-row:active,
+.tab-item:active,
+.fkey:active {
+  background: var(--c-bg-active);
+}
+.book-card:active .book-cover {
+  transform: scale(0.985);
+}
+
+/* ---------- floating bars ---------- */
+:root {
+  --fbar-inset: 12px;
+  --fbar-height: 56px;
+  --fbar-capsule-w: 124px;
+  --fbar-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* 装到主屏后没有浏览器工具栏，按 iOS 自带标签栏的尺寸留边 */
+@media (display-mode: standalone) {
+  :root {
+    --fbar-inset: 21px;
+    --fbar-height: 62px;
+  }
+}
+
+.fbar {
+  position: fixed;
+  right: var(--fbar-inset);
+  bottom: calc(var(--fbar-inset) + env(safe-area-inset-bottom));
+  left: var(--fbar-inset);
+  z-index: 30;
+  height: var(--fbar-height);
+  padding: 4px;
+  border-radius: 999px;
+  background: transparent; /* Safari 取色：栏体透明，材质交给 ::before */
+  transition: height 0.28s var(--fbar-ease);
+}
+.fbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-bg-card) 82%, transparent);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.06),
+    0 2px 8px -2px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  transition: inset 0.28s var(--fbar-ease), opacity 0.2s ease;
+}
+.fbar-with-lead {
+  left: calc(var(--fbar-inset) + var(--fbar-height) + 8px);
+}
+.fbar-folded {
+  height: 40px;
+}
+.fbar-folded::before {
+  inset: 0 calc(50% - (var(--fbar-capsule-w) / 2));
+}
+.fbar-full,
+.fbar-mini {
+  position: absolute;
+  inset: 4px;
+}
+.fbar-full {
+  opacity: 1;
+  transition: opacity 0.1s ease;
+}
+.fbar-folded .fbar-full {
+  opacity: 0;
+  pointer-events: none;
+}
+.fbar-mini {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease 0.12s;
+}
+.fbar-folded .fbar-mini {
+  opacity: 1;
+  pointer-events: auto;
+}
+.fbar-space {
+  height: calc(var(--fbar-height) + var(--fbar-inset) + env(safe-area-inset-bottom) + 16px);
+}
+
+/* tab bar */
+.tabbar {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--tab-count, 3), minmax(0, 1fr));
+  height: 100%;
+}
+.tabbar-block {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / var(--tab-count, 3));
+  border-radius: 999px;
+  background: var(--c-bg-active);
+  transform: translateX(calc(var(--tab-index, 0) * 100%));
+  transition: transform 0.32s var(--fbar-ease), opacity 0.15s ease;
+}
+.fbar-folded .tabbar-block {
+  opacity: 0;
+}
+.tab-item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 999px;
+  color: var(--c-text-secondary);
+}
+.tab-item-active {
+  color: var(--c-primary);
+}
+.tab-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 14px;
+}
+@media (display-mode: standalone) {
+  .tab-label {
+    font-size: 10px;
+    line-height: 13px;
+  }
+}
+.tab-mini {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  color: var(--c-primary);
+}
+.tab-mini .tab-label {
+  font-size: 1.1em;
+  font-weight: 600;
+}
+
+/* reader pager */
+.fbar--pager {
+  --fbar-capsule-w: 80px;
+}
+.pager-keys {
+  display: flex;
+  height: 100%;
+  gap: 2px;
+}
+.fkey {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 0 10px;
+  color: var(--c-text-secondary);
+  font-size: 0.78rem;
+}
+.fkey-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fkey-next {
+  justify-content: flex-end;
+  text-align: right;
+}
+.fkey-lead {
+  position: fixed;
+  left: var(--fbar-inset);
+  bottom: calc(var(--fbar-inset) + env(safe-area-inset-bottom));
+  z-index: 31;
+  display: flex;
+  width: var(--fbar-height);
+  height: var(--fbar-height);
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--c-text-secondary);
+  transition: opacity 0.16s ease, transform 0.2s var(--fbar-ease);
+}
+.fkey-lead::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-bg-card) 82%, transparent);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.06),
+    0 2px 8px -2px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+.fbar-folded .fkey-lead {
+  opacity: 0;
+  transform: scale(0.8);
+  pointer-events: none;
+}
+.pager-mini {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  color: var(--c-text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fbar,
+  .fbar::before,
+  .tabbar-block,
+  .fbar-full,
+  .fbar-mini,
+  .fkey-lead {
+    transition: none;
+  }
+}
+
+/* ---------- misc ---------- */
+.alert-error {
+  background: color-mix(in srgb, var(--c-danger) 9%, transparent);
+  color: var(--c-danger);
+  border-radius: 0.5rem;
+}
+.line-clamp-2-safe {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
