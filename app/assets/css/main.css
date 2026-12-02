@@ -61,6 +61,13 @@ a {
 }
 
 /* ---------- book covers ---------- */
+.book-card {
+  position: relative;
+}
+/* 翻开时抬到兄弟卡片之上，翻页才不会被右边那张压住 */
+.book-card.is-open {
+  z-index: 2;
+}
 .book-stage {
   position: relative;
   perspective: 1100px;
