@@ -143,9 +143,11 @@ export function estimateReadingMinutes(html: string | undefined | null, charsPer
   return Math.max(1, Math.round(chars / charsPerMinute))
 }
 
-export function coverInitial(title: string): string {
-  const text = (title || '未').trim()
-  return text ? text.slice(0, 1) : '未'
+export function pageShadeOpacity(gap: number): number {
+  if (!Number.isFinite(gap) || gap <= 0) return 0
+  const rise = Math.min(1, gap / 6)
+  const settle = Math.max(0, 1 - gap / 30)
+  return Math.max(0, Math.min(1, rise * settle))
 }
 
 const BOOK_COLORS = [

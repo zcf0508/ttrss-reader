@@ -68,7 +68,7 @@ watch(() => ttrss.sid.value, (sid) => {
     </div>
 
     <div v-else-if="books.length" class="grid grid-cols-3 gap-x-3.5 gap-y-6 p-4 sm:grid-cols-4 lg:grid-cols-3">
-      <BookItem v-for="feed in books" :key="String(feed.id)" :feed="feed" />
+      <BookItem v-for="(feed, index) in books" :key="String(feed.id)" :feed="feed" :index="index + 1" />
     </div>
 
     <div v-else class="flex flex-col items-center px-6 py-20 text-center">

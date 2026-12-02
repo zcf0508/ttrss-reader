@@ -5,7 +5,6 @@ import {
   clampLineHeight,
   computeReadingProgress,
   countReadableChars,
-  coverInitial,
   describeTtrssError,
   estimateReadingMinutes,
   filterFeeds,
@@ -16,6 +15,7 @@ import {
   loopPrevId,
   makeExcerpt,
   measureWidth,
+  pageShadeOpacity,
   parseTtRssTime,
   readerBodyStyle,
   sortFeedsByUnread,
@@ -130,11 +130,20 @@ describe('shelf decisions', () => {
     expect(clampFontSize(17.6)).toBe(18)
   })
 
-  it('Given a feed title, When used as a cover, Then it yields a single glyph and a stable colour', () => {
-    expect(coverInitial('书架')).toBe('书')
-    expect(coverInitial('  ')).toBe('未')
+  it('Given a feed title, When used as a cover, Then it maps to a stable colour', () => {
     expect(bookColor('少数派')).toBe(bookColor('少数派'))
     expect(bookColor('少数派')).toMatch(/^#[0-9a-f]{6}$/)
+  })
+
+  it('Given the gap between a leaf and the page behind it, When shaded, Then it darkens while lifting and clears once apart', () => {
+    expect(pageShadeOpacity(0)).toBe(0)
+    expect(pageShadeOpacity(-4)).toBe(0)
+    const justLifted = pageShadeOpacity(3)
+    expect(justLifted).toBeGreaterThan(0)
+    expect(justLifted).toBeLessThan(1)
+    expect(pageShadeOpacity(30)).toBe(0)
+    expect(pageShadeOpacity(60)).toBe(0)
+    expect(pageShadeOpacity(6)).toBeGreaterThan(pageShadeOpacity(20))
   })
 })
 
