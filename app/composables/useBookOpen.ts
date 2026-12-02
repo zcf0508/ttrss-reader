@@ -12,6 +12,7 @@ interface BookCard {
   el: HTMLElement
   pages: number
   angle: number
+  decay: number
   reduced: boolean
   target: 0 | 1
   x: number[]
@@ -32,7 +33,7 @@ function write(card: BookCard) {
   const o = card.x[0] ?? 0
   const angles: number[] = []
   for (let n = 0; n <= card.pages; n++) {
-    angles.push(card.reduced ? 0 : card.angle * 0.7 ** n * (card.x[n] ?? 0))
+    angles.push(card.reduced ? 0 : card.angle * card.decay ** n * (card.x[n] ?? 0))
   }
 
   const parts: Array<[string, string]> = [
@@ -109,10 +110,11 @@ function setTarget(card: BookCard, open: boolean) {
  * 书的翻开效果：cover 领转，页子按 28ms 错峰跟随，全部跑在一个 rAF 里。
  * 触摸设备没有 hover，由调用方在 pointerdown 时 open、抬起时 close。
  */
-export function useBookOpen(options: { pages?: number, angle?: number } = {}) {
+export function useBookOpen(options: { pages?: number, angle?: number, decay?: number } = {}) {
   const stage = ref<HTMLElement | null>(null)
   const pages = options.pages ?? 4
   const angle = options.angle ?? 42
+  const decay = options.decay ?? 0.7
   let card: BookCard | null = null
 
   onMounted(() => {
@@ -122,6 +124,7 @@ export function useBookOpen(options: { pages?: number, angle?: number } = {}) {
       el: stage.value,
       pages,
       angle,
+      decay,
       reduced,
       target: 0,
       x: new Array(pages + 1).fill(0),
