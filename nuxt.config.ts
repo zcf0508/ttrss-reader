@@ -1,12 +1,26 @@
+import { defineNuxtConfig } from 'nuxt/config'
+
 // 允许把构建产物写到独立目录（NUXT_BUILD_DIR=.nuxt-verify），
 // 这样在 dev 服务器运行时做验证构建不会重写它正在用的 .nuxt。
 const buildDir = process.env.NUXT_BUILD_DIR
 
-export default {
+export default defineNuxtConfig({
   ...(buildDir ? { buildDir } : {}),
   compatibilityDate: '2025-09-01',
   devtools: { enabled: false },
-  modules: ['@unocss/nuxt', '@vueuse/nuxt'],
+  modules: [
+    '@unocss/nuxt', 
+    '@vueuse/nuxt',
+    ['unplugin-https-reverse-proxy/nuxt', {
+      target: 'local.ttrss-reader.huali.cafe',
+      https: true,
+    }]
+  ],
+  vite: {
+    server: {
+      allowedHosts: ['local.ttrss-reader.huali.cafe'],
+    },
+  },
   css: [
     '@unocss/reset/tailwind.css',
     '~/assets/css/vars.css',
@@ -40,4 +54,4 @@ export default {
       buildId: Date.now().toString(36),
     },
   },
-}
+})
