@@ -10,6 +10,9 @@ FROM node:22-alpine AS build
 WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
 COPY --from=deps /app/node_modules ./node_modules
+# TTS 资源单独一层：只依赖脚本和清单，业务代码变化不会让它失效（命中 Docker 缓存）
+COPY scripts/fetch-tts-assets.mjs scripts/tts-assets.json ./scripts/
+RUN node scripts/fetch-tts-assets.mjs
 COPY . .
 ENV NODE_ENV=production
 RUN pnpm build

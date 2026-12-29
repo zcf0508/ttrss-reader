@@ -2,6 +2,11 @@
 import { useDebounceFn, useTitle, useWindowScroll, useWindowSize } from '@vueuse/core'
 import { onBeforeUnmount } from 'vue'
 import { useTtrss } from '~/composables/useTtrss'
+import { useTtsReader } from '~/composables/useTtsReader'
+import { buildSpeechChunks } from '~/utils/tts'
+import type { SpeechChunk } from '~/utils/tts'
+import { collectSpeechBlocks, rangeForOffsets, setSpeechHighlight } from '~/utils/ttsDom'
+import type { SpeechBlock } from '~/utils/ttsDom'
 import {
   computeReadingProgress,
   estimateReadingMinutes,
@@ -29,6 +34,25 @@ const error = ref('')
 const documentHeight = ref(0)
 const settingsOpen = ref(false)
 const barHidden = ref(false)
+const ttsOpen = ref(false)
+const contentEl = ref<HTMLElement | null>(null)
+const speechBlocks = shallowRef<SpeechBlock[]>([])
+const speechChunks = shallowRef<SpeechChunk[]>([])
+
+const {
+  status: ttsStatus,
+  errorMessage: ttsError,
+  currentIndex: ttsIndex,
+  total: ttsTotal,
+  currentText: ttsText,
+  currentChunk: ttsChunk,
+  voice: ttsVoice,
+  play: ttsPlay,
+  pause: ttsPause,
+  resume: ttsResume,
+  stop: ttsStop,
+  setVoice: ttsSetVoice,
+} = useTtsReader()
 
 const articleId = computed(() => {
   const raw = route.params.id
@@ -74,6 +98,11 @@ const bodyStyle = computed(() => readerBodyStyle({
 
 const toneClass = computed(() => (!isDark.value && settings.tone.value === 'sepia' ? 'reader-tone-sepia' : ''))
 const scrimHeight = computed(() => (documentHeight.value > 0 ? `${documentHeight.value}px` : '100dvh'))
+const ttsButtonIcon = computed<'volume' | 'play' | 'pause'>(() => {
+  if (ttsStatus.value === 'playing') return 'pause'
+  if (ttsStatus.value === 'paused') return 'play'
+  return 'volume'
+})
 
 useTitle(() => (article.value ? `${article.value.title} · 慢读` : '阅读 · 慢读'))
 
@@ -97,6 +126,82 @@ function fixContent() {
   updateMetrics()
 }
 
+function rebuildSpeech() {
+  const root = contentEl.value
+  if (!root) {
+    speechBlocks.value = []
+    speechChunks.value = []
+    return
+  }
+  const blocks = collectSpeechBlocks(root)
+  speechBlocks.value = blocks
+  speechChunks.value = buildSpeechChunks(blocks.map(block => block.text))
+}
+
+function startTts() {
+  if (!speechChunks.value.length) return
+  ttsOpen.value = false
+  void ttsPlay(speechChunks.value)
+}
+
+function startTtsFromSheet() {
+  if (ttsStatus.value === 'paused') {
+    ttsOpen.value = false
+    ttsResume()
+    return
+  }
+  startTts()
+}
+
+function onTtsButton() {
+  if (ttsStatus.value === 'playing') {
+    ttsPause()
+    return
+  }
+  if (ttsStatus.value === 'paused') {
+    ttsResume()
+    return
+  }
+  if (ttsStatus.value === 'loading') {
+    ttsStop()
+    return
+  }
+  ttsOpen.value = true
+}
+
+function toggleTts() {
+  if (ttsStatus.value === 'playing') ttsPause()
+  else ttsResume()
+}
+
+function followSpeech(range: Range) {
+  const rect = range.getBoundingClientRect()
+  if (!rect.height) return
+  const topBound = 72
+  const bottomBound = window.innerHeight - 150
+  if (rect.top >= topBound && rect.bottom <= bottomBound) return
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({
+    top: window.scrollY + rect.top - window.innerHeight * 0.32,
+    behavior: reduceMotion ? 'auto' : 'smooth',
+  })
+}
+
+watch(ttsChunk, (chunk) => {
+  if (!chunk) {
+    setSpeechHighlight(null)
+    return
+  }
+  const block = speechBlocks.value[chunk.blockIndex]
+  if (!block) {
+    setSpeechHighlight(null)
+    return
+  }
+  const range = rangeForOffsets(block.el, chunk.start, chunk.end)
+  setSpeechHighlight(range)
+  if (range && ttsStatus.value === 'playing') followSpeech(range)
+})
+
 async function load() {
   loading.value = true
   error.value = ''
@@ -104,6 +209,9 @@ async function load() {
   siblings.value = []
   barHidden.value = false
   settingsOpen.value = false
+  ttsOpen.value = false
+  if (ttsStatus.value !== 'idle') ttsStop()
+  setSpeechHighlight(null)
   try {
     const result = await ttrss.getArticle(articleId.value)
     const found = result[0] ?? null
@@ -129,6 +237,7 @@ async function load() {
     loading.value = false
     await nextTick()
     fixContent()
+    rebuildSpeech()
     if (savedPosition.value > 0) {
       window.scrollTo({ top: savedPosition.value })
     } else {
@@ -175,6 +284,7 @@ function goBack() {
 function goTo(id: string | null) {
   if (!id) return
   settingsOpen.value = false
+  ttsOpen.value = false
   void router.push({ path: `/article/${id}`, query: feedId.value ? { feed: feedId.value } : {} })
 }
 
@@ -182,13 +292,16 @@ function handleKeydown(event: KeyboardEvent) {
   if (event.metaKey || event.ctrlKey || event.altKey) return
   if (event.key === 'ArrowLeft' && prevId.value) goTo(prevId.value)
   if (event.key === 'ArrowRight' && nextId.value) goTo(nextId.value)
-  if (event.key === 'Escape') settingsOpen.value = false
+  if (event.key === 'Escape') {
+    settingsOpen.value = false
+    ttsOpen.value = false
+  }
 }
 
 function handleDocClick(event: MouseEvent) {
   const target = event.target as HTMLElement | null
   if (target?.closest('a, button, img')) return
-  if (settingsOpen.value) return
+  if (settingsOpen.value || ttsOpen.value) return
   barHidden.value = !barHidden.value
 }
 
@@ -198,9 +311,9 @@ watch(y, (next, prev) => {
   savePositionDebounced()
 })
 
-watch(settingsOpen, (open) => {
+watch([settingsOpen, ttsOpen], ([settings, tts]) => {
   // 面板打开时锁住页面，遮罩在页面坐标里铺开，Safari 的工具栏仍显示页面本身
-  document.body.style.overflow = open ? 'hidden' : ''
+  document.body.style.overflow = settings || tts ? 'hidden' : ''
 })
 
 onMounted(() => {
@@ -212,6 +325,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   savePosition()
+  ttsStop()
+  setSpeechHighlight(null)
   document.body.style.overflow = ''
   window.removeEventListener('resize', updateMetrics)
   window.removeEventListener('keydown', handleKeydown)
@@ -223,7 +338,7 @@ watch(articleId, () => { void load() })
 
 <template>
   <div class="reader-root" :class="toneClass" :style="isDark ? {} : {}">
-    <div v-if="settingsOpen" class="reader-scrim" :style="{ height: scrimHeight }" @click="settingsOpen = false" />
+    <div v-if="settingsOpen || ttsOpen" class="reader-scrim" :style="{ height: scrimHeight }" @click="settingsOpen = false; ttsOpen = false" />
 
     <header class="reader-bar" :class="barHidden ? 'reader-bar-hidden' : ''">
       <button type="button" class="btn-icon" aria-label="返回目录" @click="goBack">
@@ -232,6 +347,15 @@ watch(articleId, () => { void load() })
       <p class="min-w-0 flex-1 truncate text-[0.76rem] text-secondary">
         {{ article?.feed_title ?? '阅读' }}<span v-if="article" class="text-secondary-light"> · {{ percent }}%</span>
       </p>
+      <button
+        type="button"
+        class="btn-icon"
+        :class="ttsStatus !== 'idle' ? '!text-primary' : ''"
+        :aria-label="ttsStatus === 'playing' ? '暂停朗读' : '朗读'"
+        @click="onTtsButton"
+      >
+        <AppIcon :name="ttsButtonIcon" size="1.15em" />
+      </button>
       <button type="button" class="btn-icon" aria-label="阅读设置" @click="settingsOpen = true">
         <AppIcon name="settings" size="1.15em" />
       </button>
@@ -281,11 +405,23 @@ watch(articleId, () => { void load() })
 
       <h1 class="reader-title">{{ article.title }}</h1>
 
-      <div class="prose-read reader-content" v-html="article.content ?? ''" />
+      <div ref="contentEl" class="prose-read reader-content" v-html="article.content ?? ''" />
     </article>
 
+    <ReaderTtsBar
+      v-if="ttsStatus !== 'idle'"
+      :status="ttsStatus"
+      :current-text="ttsText"
+      :index="ttsIndex"
+      :total="ttsTotal"
+      :error-message="ttsError"
+      @toggle="toggleTts"
+      @stop="ttsStop"
+      @open="ttsOpen = true"
+    />
+
     <ReaderPager
-      v-if="!loading && !error && article && siblings.length"
+      v-else-if="!loading && !error && article && siblings.length"
       :prev-id="prevId"
       :prev-title="prevTitle"
       :next-id="nextId"
@@ -311,6 +447,17 @@ watch(articleId, () => { void load() })
       @update:font="settings.font.value = $event"
       @update:tone="settings.tone.value = $event"
       @toggle-theme="toggleTheme"
+    />
+
+    <ReaderTtsSheet
+      v-if="ttsOpen"
+      :voice="ttsVoice"
+      :status="ttsStatus"
+      :available="speechChunks.length > 0"
+      :error-message="ttsError"
+      @close="ttsOpen = false"
+      @start="startTtsFromSheet"
+      @update:voice="ttsSetVoice"
     />
   </div>
 </template>

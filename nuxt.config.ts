@@ -54,4 +54,8 @@ export default defineNuxtConfig({
       buildId: Date.now().toString(36),
     },
   },
+  routeRules: {
+    // 朗读资源路径带版本号且内容固定，浏览器按 immutable 缓存一年，不必每次协商
+    '/tts/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+  },
 })

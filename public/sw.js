@@ -24,6 +24,7 @@ self.addEventListener('activate', (event) => {
 function isFingerprintedAsset(url) {
   return url.pathname.startsWith('/_nuxt/')
     || url.pathname.startsWith('/icons/')
+    || url.pathname.startsWith('/tts/')
     || url.pathname === '/manifest.webmanifest'
 }
 

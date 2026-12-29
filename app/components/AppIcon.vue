@@ -1,6 +1,6 @@
 <script setup lang="ts">
 defineProps<{
-  name: 'shelf' | 'book' | 'bookmark' | 'search' | 'refresh' | 'back' | 'forward' | 'text-minus' | 'text-plus' | 'settings' | 'sun' | 'moon' | 'logout' | 'close' | 'external' | 'unread'
+  name: 'shelf' | 'book' | 'bookmark' | 'search' | 'refresh' | 'back' | 'forward' | 'text-minus' | 'text-plus' | 'settings' | 'sun' | 'moon' | 'logout' | 'close' | 'external' | 'unread' | 'volume' | 'play' | 'pause' | 'stop'
   size?: string
 }>()
 </script>
@@ -77,6 +77,20 @@ defineProps<{
     <template v-else-if="name === 'external'">
       <path d="M14 5h5v5M19 5l-8 8" />
       <path d="M18.5 14v4a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7A1.5 1.5 0 0 1 6 5.5h4" />
+    </template>
+    <template v-else-if="name === 'volume'">
+      <path d="M4.5 9.5h3L12 6v12l-4.5-3.5h-3z" />
+      <path d="M15.5 9.2a4 4 0 0 1 0 5.6" />
+      <path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8" />
+    </template>
+    <template v-else-if="name === 'play'">
+      <path d="M8.5 5.5 18 12l-9.5 6.5z" />
+    </template>
+    <template v-else-if="name === 'pause'">
+      <path d="M9 5.5v13M15 5.5v13" />
+    </template>
+    <template v-else-if="name === 'stop'">
+      <rect x="6.5" y="6.5" width="11" height="11" rx="1.6" />
     </template>
   </svg>
 </template>

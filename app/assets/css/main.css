@@ -559,6 +559,57 @@ a {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
+/* ---------- reader tts ---------- */
+.voice-chip {
+  border: 1px solid var(--c-border-dark);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  color: var(--c-text-secondary);
+  transition: 0.15s ease;
+}
+.voice-chip-active {
+  border-color: var(--c-primary);
+  background: var(--c-primary-fade);
+  color: var(--c-primary);
+  font-weight: 600;
+}
+.tts-bar {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+}
+.tts-now {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 12px;
+  padding: 0 6px;
+  text-align: left;
+  transition: background-color 0.15s ease;
+}
+.tts-now-text {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+.tts-now-meta {
+  font-size: 0.68rem;
+  color: var(--c-text-secondary-light);
+}
+/* 当前朗读句的高亮，支持的浏览器在选区内铺一层主题色 */
+::highlight(tts-sentence) {
+  background-color: color-mix(in srgb, var(--c-primary) 20%, transparent);
+}
+
 /* ---------- pointer-only hover ---------- */
 /* Safari 在触摸后会把元素留在 :hover，尺寸/位移会「粘住」。
    悬停效果只在真有指针悬停的设备上生效；:active 留在媒体查询外，按下仍有反馈。 */
@@ -594,6 +645,13 @@ a {
   .reader-step:hover {
     color: var(--c-primary);
     border-color: var(--c-primary);
+  }
+  .voice-chip:hover {
+    color: var(--c-primary);
+    border-color: var(--c-primary);
+  }
+  .tts-now:hover {
+    background: var(--c-bg-active);
   }
   .prose-read a:hover {
     color: var(--c-primary-active);

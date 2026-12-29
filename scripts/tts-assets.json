@@ -1,0 +1,113 @@
+{
+  "version": "v1",
+  "files": [
+    {
+      "path": "models/chotu_v0_3_stream_i8.ctts",
+      "url": "https://huggingface.co/mlpupil/chotu-v03-bilingual-ckpt/resolve/main/wasm/chotu_v0_3_stream_i8.ctts",
+      "bytes": 931304,
+      "sha256": "b4e98ffa283160fdc45fab072484fb5485bd608b9498f125925e5e2d35f99191"
+    },
+    {
+      "path": "models/vocab.json",
+      "url": "https://raw.githubusercontent.com/tyrchen/chotu-tts-rs/main/demo/models/vocab.json",
+      "bytes": 1144,
+      "sha256": "5a648d3e7d4e2a961671c5e01b1a183341fd73859d160ad5b4d6efb9e4624835"
+    },
+    {
+      "path": "models/voices/zf_wenjing.bin",
+      "url": "https://raw.githubusercontent.com/tyrchen/chotu-tts-rs/main/demo/models/voices/zf_wenjing.bin",
+      "bytes": 896,
+      "sha256": "01d4e821ebf3363b0b85cdc13674dd7e51fca751d09a22b727217d197b87c5a6"
+    },
+    {
+      "path": "models/voices/zm_zheyuan.bin",
+      "url": "https://raw.githubusercontent.com/tyrchen/chotu-tts-rs/main/demo/models/voices/zm_zheyuan.bin",
+      "bytes": 896,
+      "sha256": "511f13b4583ef9b60b43d1c896f46024a15da661f2503ac90d25266b08b615b3"
+    },
+    {
+      "path": "models/voices/af_heart.bin",
+      "url": "https://raw.githubusercontent.com/tyrchen/chotu-tts-rs/main/demo/models/voices/af_heart.bin",
+      "bytes": 896,
+      "sha256": "34724e743a986c3d3292b4a6d42f317cd3f3c2e87c925c0ac832f45c224b9d81"
+    },
+    {
+      "path": "models/voices/am_adam.bin",
+      "url": "https://raw.githubusercontent.com/tyrchen/chotu-tts-rs/main/demo/models/voices/am_adam.bin",
+      "bytes": 896,
+      "sha256": "1bd4a33b8d7247ce4a2e4b4ce48697d9f0c7c47e0e6ac45be2b6155579b6c6ed"
+    },
+    {
+      "path": "models/voices/af_bella.bin",
+      "url": "https://raw.githubusercontent.com/tyrchen/chotu-tts-rs/main/demo/models/voices/af_bella.bin",
+      "bytes": 896,
+      "sha256": "13a6cce413343f3f3b501a489d89d7372927bdcf40b37ba6bfdb26c3342509cd"
+    },
+    {
+      "path": "models/voices/af_nicole.bin",
+      "url": "https://raw.githubusercontent.com/tyrchen/chotu-tts-rs/main/demo/models/voices/af_nicole.bin",
+      "bytes": 896,
+      "sha256": "520babe52690eee580715d24acf88a45a22199559b6919ad58be7384ad572d6d"
+    },
+    {
+      "path": "models/voices/am_fenrir.bin",
+      "url": "https://raw.githubusercontent.com/tyrchen/chotu-tts-rs/main/demo/models/voices/am_fenrir.bin",
+      "bytes": 896,
+      "sha256": "24bdc0f998a348b33870a68ce97e9143f28e571c4010729c6439282facdffd98"
+    },
+    {
+      "path": "models/voices/am_michael.bin",
+      "url": "https://raw.githubusercontent.com/tyrchen/chotu-tts-rs/main/demo/models/voices/am_michael.bin",
+      "bytes": 896,
+      "sha256": "5b27a07e32aa45d93c6287484ee7fc930859df0cc6a7c2db476c71428947bf35"
+    },
+    {
+      "path": "models/voices/bf_emma.bin",
+      "url": "https://raw.githubusercontent.com/tyrchen/chotu-tts-rs/main/demo/models/voices/bf_emma.bin",
+      "bytes": 896,
+      "sha256": "f3e41f406fe680de849c86ef3317a4a10bd313de44ef35a5271ad890d5f6ad83"
+    },
+    {
+      "path": "models/voices/bm_lewis.bin",
+      "url": "https://raw.githubusercontent.com/tyrchen/chotu-tts-rs/main/demo/models/voices/bm_lewis.bin",
+      "bytes": 896,
+      "sha256": "cfe47fa75f46f5371049bb9fca699141d6b3294c76a4246c5736a13366a5995a"
+    },
+    {
+      "path": "data/zh_pinyin_ipa.json",
+      "url": "https://raw.githubusercontent.com/tyrchen/chotu-tts-rs/main/demo/data/zh_pinyin_ipa.json",
+      "bytes": 29951,
+      "sha256": "8a748a8a2008deca83911381d7b370d11becc155a8638d382369ee8b4d2f90f5"
+    },
+    {
+      "path": "data/en_lexicon.clex",
+      "url": "https://raw.githubusercontent.com/tyrchen/chotu-tts-rs/main/demo/data/en_lexicon.clex",
+      "bytes": 321570,
+      "sha256": "70ec5d24507afa3163022815da256a4d57a0b803d32f09ac03656891b9e17988"
+    },
+    {
+      "path": "wasm/chotu_tts_core.js",
+      "fromPackage": "wasm/chotu_tts_core.js",
+      "bytes": 10228,
+      "sha256": "f6330eff186f4d7c918091694a9fe20b281e7570374e81641094c8a449628625"
+    },
+    {
+      "path": "wasm/chotu_tts_core_bg.wasm",
+      "fromPackage": "wasm/chotu_tts_core_bg.wasm",
+      "bytes": 65366,
+      "sha256": "9280fa7313232abdbb1f8612a7de2b04ad9e0dc9111224e388d9cc98aad3d0a3"
+    },
+    {
+      "path": "LICENSE",
+      "fromPackage": "LICENSE",
+      "bytes": 5168,
+      "sha256": "4d2d170ecc2c4b19f92a3fb3cffafda96b0945c8ff5fdb7e00a41d5d881a59a7"
+    },
+    {
+      "path": "NOTICE",
+      "fromPackage": "NOTICE",
+      "bytes": 969,
+      "sha256": "f5f1b176e5de449f0533b58316b7313b539179cd45e49b049a26097ba78dfc3e"
+    }
+  ]
+}

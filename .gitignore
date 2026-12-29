@@ -7,3 +7,6 @@ node_modules
 dist
 .env
 *.log
+
+# 朗读资源由 scripts/fetch-tts-assets.mjs 下载，不入库
+/public/tts/
