@@ -3,7 +3,7 @@ import { computed, ref, shallowRef } from 'vue'
 import type { ChotuTTS, VoiceId } from 'chotu-tts-web'
 import { version as ttsAssetVersion } from '../../scripts/tts-assets.json'
 import type { SpeechChunk } from '~/utils/tts'
-import { DEFAULT_TTS_VOICE, describeTtsError, isTtsVoice } from '~/utils/tts'
+import { DEFAULT_TTS_SPEED, DEFAULT_TTS_VOICE, describeTtsError, isTtsSpeed, isTtsVoice } from '~/utils/tts'
 
 export type TtsStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'error'
 
@@ -32,6 +32,8 @@ function createTtsController() {
   const chunks = shallowRef<SpeechChunk[]>([])
   const voice = useLocalStorage<string>('reader:tts-voice', DEFAULT_TTS_VOICE)
   if (!isTtsVoice(voice.value)) voice.value = DEFAULT_TTS_VOICE
+  const speed = useLocalStorage<number>('reader:tts-speed', DEFAULT_TTS_SPEED)
+  if (!isTtsSpeed(speed.value)) speed.value = DEFAULT_TTS_SPEED
 
   const total = computed(() => chunks.value.length)
   const currentChunk = computed<SpeechChunk | null>(() => chunks.value[currentIndex.value] ?? null)
@@ -52,6 +54,10 @@ function createTtsController() {
 
   function resolvedVoice(): string {
     return isTtsVoice(voice.value) ? voice.value : DEFAULT_TTS_VOICE
+  }
+
+  function resolvedSpeed(): number {
+    return isTtsSpeed(speed.value) ? speed.value : DEFAULT_TTS_SPEED
   }
 
   async function ensureEngine(): Promise<ChotuTTS> {
@@ -111,18 +117,20 @@ function createTtsController() {
     nextChunkToSynthesize = 0
   }
 
-  function schedulePcm(pcm: Float32Array, sampleRate: number): ScheduleSpan {
+  function schedulePcm(pcm: Float32Array, sampleRate: number, rate: number): ScheduleSpan {
     const ctx = audioCtx!
     const buffer = ctx.createBuffer(1, pcm.length, sampleRate)
     buffer.getChannelData(0).set(pcm)
     const source = ctx.createBufferSource()
     source.buffer = buffer
+    source.playbackRate.value = rate
     source.connect(limiter ?? ctx.destination)
     const now = ctx.currentTime
     if (nextPlayTime === 0 || nextPlayTime < now + 0.01) nextPlayTime = now + 0.03
     const start = nextPlayTime
     source.start(start)
-    nextPlayTime += buffer.duration
+    // 变速后实际占用时长按倍率缩短 / 拉长，排程与高亮的节拍都要跟着算
+    nextPlayTime += buffer.duration / rate
     sources.add(source)
     source.onended = () => {
       sources.delete(source)
@@ -197,7 +205,7 @@ function createTtsController() {
         try {
           for await (const part of tts.stream(item.text, { voice: resolvedVoice() as VoiceId, signal: abortCtl?.signal })) {
             if (token !== generation) return
-            const span = schedulePcm(part.pcm, part.sampleRate)
+            const span = schedulePcm(part.pcm, part.sampleRate, resolvedSpeed())
             if (segStart < 0) segStart = span.start
             segEnd = span.end
           }
@@ -304,6 +312,15 @@ function createTtsController() {
     else if (status.value === 'paused') resume()
   }
 
+  function setSpeed(next: number) {
+    if (!isTtsSpeed(next) || next === speed.value) return
+    speed.value = next
+    // 正在读或暂停时改语速：从当前句重新开始，新倍率立即生效
+    if (status.value === 'playing' || status.value === 'paused') {
+      void play(chunks.value.slice(), Math.max(currentIndex.value, 0))
+    }
+  }
+
   return {
     status,
     errorMessage,
@@ -312,12 +329,14 @@ function createTtsController() {
     currentChunk,
     currentText,
     voice,
+    speed,
     play,
     pause,
     resume,
     stop,
     toggle,
     setVoice,
+    setSpeed,
   }
 }
 

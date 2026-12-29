@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { VOICES } from 'chotu-tts-web'
 import ttsAssets from '../scripts/tts-assets.json'
 import {
+  DEFAULT_TTS_SPEED,
   DEFAULT_TTS_VOICE,
   SPEECH_MAX_CHARS,
+  TTS_SPEEDS,
   TTS_VOICES,
   buildSpeechChunks,
   describeTtsError,
+  isTtsSpeed,
   isTtsVoice,
   splitSentenceRanges,
 } from '../app/utils/tts'
@@ -94,6 +97,18 @@ describe('tts voices', () => {
     expect(isTtsVoice('nope')).toBe(false)
     expect(isTtsVoice(undefined)).toBe(false)
     expect(isTtsVoice(42)).toBe(false)
+  })
+})
+
+describe('tts speeds', () => {
+  it('Given speed options, When validated, Then only listed speeds pass and 1x is available', () => {
+    expect(TTS_SPEEDS.some(speed => speed.value === 1)).toBe(true)
+    expect(isTtsSpeed(DEFAULT_TTS_SPEED)).toBe(true)
+    expect(isTtsSpeed(0.75)).toBe(true)
+    expect(isTtsSpeed(3)).toBe(false)
+    expect(isTtsSpeed(0)).toBe(false)
+    expect(isTtsSpeed('1')).toBe(false)
+    expect(isTtsSpeed(undefined)).toBe(false)
   })
 })
 

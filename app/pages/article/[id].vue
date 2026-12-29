@@ -47,11 +47,13 @@ const {
   currentText: ttsText,
   currentChunk: ttsChunk,
   voice: ttsVoice,
+  speed: ttsSpeed,
   play: ttsPlay,
   pause: ttsPause,
   resume: ttsResume,
   stop: ttsStop,
   setVoice: ttsSetVoice,
+  setSpeed: ttsSetSpeed,
 } = useTtsReader()
 
 const articleId = computed(() => {
@@ -414,6 +416,7 @@ watch(articleId, () => { void load() })
       :current-text="ttsText"
       :index="ttsIndex"
       :total="ttsTotal"
+      :speed="ttsSpeed"
       :error-message="ttsError"
       @toggle="toggleTts"
       @stop="ttsStop"
@@ -452,12 +455,14 @@ watch(articleId, () => { void load() })
     <ReaderTtsSheet
       v-if="ttsOpen"
       :voice="ttsVoice"
+      :speed="ttsSpeed"
       :status="ttsStatus"
       :available="speechChunks.length > 0"
       :error-message="ttsError"
       @close="ttsOpen = false"
       @start="startTtsFromSheet"
       @update:voice="ttsSetVoice"
+      @update:speed="ttsSetSpeed"
     />
   </div>
 </template>

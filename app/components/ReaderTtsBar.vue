@@ -6,6 +6,7 @@ const props = defineProps<{
   currentText: string
   index: number
   total: number
+  speed: number
   errorMessage?: string
 }>()
 
@@ -20,7 +21,8 @@ const playIcon = computed<'play' | 'pause'>(() => (props.status === 'playing' ? 
 const meta = computed(() => {
   if (props.status === 'loading') return '正在准备语音…'
   const prefix = props.status === 'paused' ? '已暂停' : '正在朗读'
-  return `${prefix} · ${props.index + 1}/${props.total}`
+  const rate = props.speed === 1 ? '' : ` · ${props.speed}×`
+  return `${prefix} · ${props.index + 1}/${props.total}${rate}`
 })
 </script>
 

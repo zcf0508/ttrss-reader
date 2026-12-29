@@ -6,7 +6,7 @@
 - 技术栈：Nuxt 4.7 + UnoCSS 66 + VueUse 15 + Vue 3.5
 - 服务端只做代理：前端调用 `/api/ttrss`，Nuxt 服务端转发到 `${NUXT_TTRSS_BASE_URL}/api/`
 - 阅读器：书架 / 章节目录 / 沉浸阅读，支持字号、浅色 / 米色 / 夜间三主题
-- 朗读：阅读页内置本地语音合成（[chotu-tts-web](https://github.com/tyrchen/chotu-tts-rs)），逐句高亮跟随，10 个中 / 英文音色可选；模型与 wasm 不进仓库，由脚本下载到 `public/tts/<version>/` 自托管
+- 朗读：阅读页内置本地语音合成（[chotu-tts-web](https://github.com/tyrchen/chotu-tts-rs)），逐句高亮跟随，10 个中 / 英文音色可选，支持 0.75×–1.5× 语速；模型与 wasm 不进仓库，由脚本下载到 `public/tts/<version>/` 自托管
 
 已对接的 TTRSS 开放协议（`POST /api/` + JSON）：
 
@@ -79,7 +79,7 @@ app/components/NavSide.vue     桌面侧边导航
 app/components/TabBar.vue      移动端底部标签栏（可折叠胶囊）
 app/components/ReaderPager.vue 阅读页上一篇 / 下一篇栏（首尾闭环）
 app/components/ReaderSettings.vue 字号 / 行距 / 页宽 / 字体 / 底色面板
-app/components/ReaderTtsSheet.vue 朗读音色面板
+app/components/ReaderTtsSheet.vue 朗读音色 / 语速面板
 app/components/ReaderTtsBar.vue 朗读控制条（播放 / 暂停 / 停止）
 app/components/SignInScreen.vue 登录页（正常页面流，不用遮罩）
 app/components/RightRail.vue   右侧阅读概览

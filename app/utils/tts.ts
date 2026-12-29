@@ -196,6 +196,25 @@ export function isTtsVoice(value: unknown): value is string {
   return typeof value === 'string' && TTS_VOICES.some(voice => voice.id === value)
 }
 
+export interface TtsSpeedOption {
+  value: number
+  label: string
+}
+
+/** 语速档位：通过 AudioBufferSourceNode.playbackRate 变速，会连带轻微变调 */
+export const TTS_SPEEDS: readonly TtsSpeedOption[] = [
+  { value: 0.75, label: '0.75×' },
+  { value: 1, label: '1×' },
+  { value: 1.25, label: '1.25×' },
+  { value: 1.5, label: '1.5×' },
+]
+
+export const DEFAULT_TTS_SPEED = 1
+
+export function isTtsSpeed(value: unknown): value is number {
+  return typeof value === 'number' && TTS_SPEEDS.some(speed => speed.value === value)
+}
+
 export function describeTtsError(error: unknown): string {
   const message = error instanceof Error ? error.message : typeof error === 'string' ? error : ''
   if (/Failed to fetch|network|Load failed/i.test(message)) return '朗读资源加载失败，请检查网络后重试'
